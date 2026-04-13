@@ -1,14 +1,19 @@
 Deploy this Vite + React project to GitHub Pages and return the live URL.
 
+> Project details: Vite build output is `build/`, base path is already set to `/treasure-game/` in `vite.config.ts`. Run all commands from the `claude_code_treasure_game-initial/` directory.
+
 Follow these steps exactly, in order:
 
-## Step 1 — Verify prerequisites
+## Step 1 — Verify GitHub CLI is available
 
 Run:
 ```bash
 gh auth status
 ```
-If not authenticated, stop and tell the user to run `gh auth login` first.
+If the command is not found, stop and tell the user:
+> `gh` (GitHub CLI) is not installed. Please install it from https://cli.github.com/ and then run `gh auth login`.
+
+If not authenticated, stop and tell the user to run `gh auth login`.
 
 ## Step 2 — Get GitHub username
 
@@ -16,11 +21,12 @@ Run:
 ```bash
 gh api user --jq '.login'
 ```
-Save the result as `$GH_USER`.
+Save the result as `$GH_USER`. Use it in every subsequent step.
 
 ## Step 3 — Initialize git (if needed)
 
-Check if a `.git` directory exists in the project root (`claude_code_treasure_game-initial/`).
+Check if a `.git` directory exists in `claude_code_treasure_game-initial/`.
+
 If not, run:
 ```bash
 git init
@@ -28,48 +34,39 @@ git add .
 git commit -m "Initial commit"
 ```
 
-If git is already initialized, make sure all changes are committed:
+If git is already initialized, commit any uncommitted changes:
 ```bash
 git add .
 git commit -m "Prepare for deployment" 2>/dev/null || true
 ```
 
-## Step 4 — Create GitHub repo (if it doesn't exist)
+## Step 4 — Create or connect the GitHub remote repo
 
-The repo name should be `treasure-game`. Run:
+Run:
 ```bash
-gh repo create treasure-game --public --source=. --remote=origin --push 2>/dev/null || git push -u origin main 2>/dev/null || git push -u origin master
+gh repo create treasure-game --public --source=. --remote=origin --push 2>/dev/null \
+  || git push -u origin HEAD 2>/dev/null \
+  || (git remote get-url origin 2>/dev/null && git push -u origin HEAD)
 ```
 
-If the repo already exists, just make sure the remote is set and push:
+If the remote already exists but origin is not set:
 ```bash
-git remote get-url origin 2>/dev/null || gh repo create treasure-game --public --source=. --remote=origin --push
+git remote add origin "https://github.com/$GH_USER/treasure-game.git"
 git push -u origin HEAD
 ```
 
-## Step 5 — Configure Vite base path for GitHub Pages
+## Step 5 — Build the project
 
-Edit `vite.config.ts` to add `base: '/treasure-game/'` inside `defineConfig`. Find the existing `build:` block and add `base` before it at the top level of the config object. The result should have:
-```ts
-export default defineConfig({
-  base: '/treasure-game/',
-  plugins: [...],
-  ...
-})
-```
-
-## Step 6 — Build the project
-
-Run from the project root:
+Run from the `claude_code_treasure_game-initial/` directory:
 ```bash
 npm run build
 ```
 
-Confirm the `build/` directory was created and contains an `index.html`.
+Verify that `build/index.html` exists after the build. If the build fails, stop and report the error to the user.
 
-## Step 7 — Deploy build/ to gh-pages branch
+## Step 6 — Deploy `build/` to the `gh-pages` branch
 
-Run these commands to push the `build/` folder as the `gh-pages` branch:
+Run:
 ```bash
 cd build
 git init
@@ -81,24 +78,26 @@ git push --force origin gh-pages
 cd ..
 ```
 
-## Step 8 — Enable GitHub Pages
+## Step 7 — Enable GitHub Pages (point to gh-pages branch)
 
 Run:
 ```bash
-gh api repos/$GH_USER/treasure-game/pages \
+gh api "repos/$GH_USER/treasure-game/pages" \
   --method POST \
-  -f source[branch]=gh-pages \
-  -f source[path]="/" 2>/dev/null || \
-gh api repos/$GH_USER/treasure-game/pages \
+  -f "source[branch]=gh-pages" \
+  -f "source[path]=/" 2>/dev/null \
+|| gh api "repos/$GH_USER/treasure-game/pages" \
   --method PUT \
-  -f source[branch]=gh-pages \
-  -f source[path]="/"
+  -f "source[branch]=gh-pages" \
+  -f "source[path]=/"
 ```
 
-## Step 9 — Report the live URL
+If both fail (e.g. Pages already enabled), that's fine — continue.
+
+## Step 8 — Report the live URL
 
 Tell the user:
 - **GitHub repo:** `https://github.com/$GH_USER/treasure-game`
-- **Live site (available in ~1 minute):** `https://$GH_USER.github.io/treasure-game/`
+- **Live site (ready in ~1 minute):** `https://$GH_USER.github.io/treasure-game/`
 
-Note: GitHub Pages takes up to 60 seconds to go live after the first deploy. If the URL shows a 404 initially, wait a moment and refresh.
+Note: GitHub Pages can take up to 60 seconds to go live after the first deploy. If the URL shows a 404, wait a moment and refresh.
