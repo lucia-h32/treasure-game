@@ -13,7 +13,13 @@ gh auth status
 If the command is not found, stop and tell the user:
 > `gh` (GitHub CLI) is not installed. Please install it from https://cli.github.com/ and then run `gh auth login`.
 
-If not authenticated, stop and tell the user to run `gh auth login`.
+## Step 1b — Authenticate if needed
+
+If `gh auth status` shows you are not logged in, run:
+```bash
+gh auth login
+```
+Follow the prompts to authenticate (select GitHub.com → HTTPS → Login with a web browser). Wait for authentication to complete before continuing.
 
 ## Step 2 — Get GitHub username
 
