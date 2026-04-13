@@ -6,7 +6,9 @@
       "Read(//c/Program Files/GitHub CLI//**)",
       "Read(//c/Users/__TRACKED_VAR__/AppData/Local/Programs/**)",
       "Bash(/c/Program Files/GitHub CLI/gh.exe auth:*)",
-      "Bash($GH api:*)"
+      "Bash($GH api:*)",
+      "Bash(npm run:*)",
+      "Bash($GH auth:*)"
     ]
   }
 }
